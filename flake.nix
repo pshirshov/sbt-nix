@@ -14,53 +14,176 @@
         # Helper to read and parse the lockfile
         readLockfile = lockfilePath: builtins.fromJSON (builtins.readFile lockfilePath);
 
-        # Fetch a single dependency using URL from lockfile
+        # Filter artifacts by target type
+        filterByTarget = artifacts: target:
+          builtins.filter (a: a.target == target) artifacts;
+
+        # Fetch a single artifact
         fetchArtifact = artifact:
-          let
-            classifier = if artifact.classifier == null then "" else "-${artifact.classifier}";
-            filename = "${artifact.name}-${artifact.version}${classifier}.${artifact.artifactType}";
-          in pkgs.fetchurl {
+          pkgs.fetchurl {
             url = artifact.url;
             sha256 = artifact.sha256;
-            name = filename;
+            name = builtins.baseNameOf artifact.pathInTarget;
           };
 
-        # Build a local Maven repository from lockfile
-        buildMavenRepoFromLockfile = lockfilePath:
+        # Build coursier/maven repository from lockfile
+        buildCoursierRepo = lockfilePath:
           let
             lockfile = readLockfile lockfilePath;
-            artifacts = lockfile.artifacts or [];
+            artifacts = filterByTarget (lockfile.artifacts or []) "coursier";
 
             copyArtifact = artifact:
               let
-                orgPath = builtins.replaceStrings ["."] ["/"] artifact.org;
-                classifier = if artifact.classifier == null then "" else "-${artifact.classifier}";
-                filename = "${artifact.name}-${artifact.version}${classifier}.${artifact.artifactType}";
                 jarFile = fetchArtifact artifact;
+                dirPath = builtins.dirOf artifact.pathInTarget;
               in ''
-                mkdir -p $out/${orgPath}/${artifact.name}/${artifact.version}
-                cp ${jarFile} $out/${orgPath}/${artifact.name}/${artifact.version}/${filename}
+                mkdir -p $out/${dirPath}
+                cp ${jarFile} $out/${artifact.pathInTarget}
               '';
-          in pkgs.runCommand "maven-repo" {} ''
+          in pkgs.runCommand "coursier-repo" {} ''
             mkdir -p $out
             ${builtins.concatStringsSep "\n" (map copyArtifact artifacts)}
           '';
 
-        # Build a Scala project using the lockfile with coursier
+        # Build ivy cache directory from lockfile
+        buildIvyCache = lockfilePath:
+          let
+            lockfile = readLockfile lockfilePath;
+            artifacts = filterByTarget (lockfile.artifacts or []) "ivy";
+
+            copyArtifact = artifact:
+              let
+                jarFile = fetchArtifact artifact;
+                dirPath = builtins.dirOf artifact.pathInTarget;
+              in ''
+                mkdir -p $out/cache/${dirPath}
+                cp ${jarFile} $out/cache/${artifact.pathInTarget}
+              '';
+          in pkgs.runCommand "ivy-cache" {} ''
+            mkdir -p $out/cache
+            ${builtins.concatStringsSep "\n" (map copyArtifact artifacts)}
+          '';
+
+        # Build sbt boot directory from lockfile
+        buildSbtBoot = lockfilePath:
+          let
+            lockfile = readLockfile lockfilePath;
+            artifacts = filterByTarget (lockfile.artifacts or []) "sbt-boot";
+
+            copyArtifact = artifact:
+              let
+                jarFile = fetchArtifact artifact;
+                dirPath = builtins.dirOf artifact.pathInTarget;
+              in ''
+                mkdir -p $out/${dirPath}
+                cp ${jarFile} $out/${artifact.pathInTarget}
+              '';
+          in pkgs.runCommand "sbt-boot" {} ''
+            mkdir -p $out
+            ${builtins.concatStringsSep "\n" (map copyArtifact artifacts)}
+          '';
+
+        # Build a Scala project using sbt with isolated environment
+        buildScalaProjectWithSbt = { name, src, lockfile, mainClass ? "Main" }:
+          let
+            lockfileData = readLockfile lockfile;
+            sbtVersion = lockfileData.sbtVersion or "1.10.0";
+            scalaVersion = lockfileData.scalaVersion or "3.3.4";
+
+            coursierRepo = buildCoursierRepo lockfile;
+            ivyCache = buildIvyCache lockfile;
+            sbtBoot = buildSbtBoot lockfile;
+
+            # Build classpath from coursier artifacts for runtime
+            coursierArtifacts = filterByTarget (lockfileData.artifacts or []) "coursier";
+            classpath = builtins.concatStringsSep ":" (
+              map (artifact: "${coursierRepo}/${artifact.pathInTarget}") coursierArtifacts
+            );
+
+          in pkgs.stdenv.mkDerivation {
+            inherit name src;
+
+            nativeBuildInputs = [ pkgs.sbt pkgs.jdk ];
+
+            buildPhase = ''
+              export HOME=$TMPDIR
+              export COURSIER_CACHE=$TMPDIR/coursier-cache
+
+              # Set up isolated sbt environment
+              export SBT_BOOT=${sbtBoot}
+              export SBT_IVY=${ivyCache}
+
+              # Create local coursier cache from our pre-fetched artifacts
+              mkdir -p $COURSIER_CACHE/v1/https/repo1.maven.org/maven2
+              cp -r ${coursierRepo}/* $COURSIER_CACHE/v1/https/repo1.maven.org/maven2/
+
+              # Create output directory for compiled classes
+              mkdir -p $TMPDIR/classes
+
+              echo "Compiling with sbt using isolated environment..."
+
+              # Run sbt with isolation options
+              sbt \
+                --sbt-boot "$SBT_BOOT" \
+                --ivy "$SBT_IVY" \
+                --no-share \
+                --sbt-dir "$TMPDIR/sbt-global" \
+                -Dsbt.coursier.home="$COURSIER_CACHE" \
+                -Dcoursier.cache="$COURSIER_CACHE" \
+                -Dsbt.global.base="$TMPDIR/sbt-global" \
+                -Dsbt.boot.directory="$SBT_BOOT" \
+                -Dsbt.ivy.home="$SBT_IVY" \
+                -Dsbt.override.build.repos=true \
+                -Dsbt.repository.config="$TMPDIR/repositories" \
+                --offline \
+                compile
+
+              # Copy compiled classes
+              cp -r target/scala-*/* $TMPDIR/classes/ || true
+
+              echo "Compilation successful!"
+            '';
+
+            installPhase = ''
+              mkdir -p $out/classes $out/lib $out/bin
+
+              # Copy compiled classes
+              if [ -d "target/scala-3.3.4/classes" ]; then
+                cp -r target/scala-3.3.4/classes/* $out/classes/
+              elif [ -d "target/scala-3/classes" ]; then
+                cp -r target/scala-3/classes/* $out/classes/
+              else
+                # Fallback: find classes directory
+                find target -name "classes" -type d -exec cp -r {}/* $out/classes/ \;
+              fi
+
+              # Create a classpath file for running
+              echo "${classpath}:$out/classes" > $out/classpath.txt
+
+              # Create a properly wrapped run script
+              cat > $out/bin/run <<SCRIPT
+              #!${pkgs.bash}/bin/bash
+              exec ${pkgs.jdk}/bin/java -cp "${classpath}:$out/classes" ${mainClass}
+              SCRIPT
+              chmod +x $out/bin/run
+
+              # Also create run.sh for compatibility
+              ln -s $out/bin/run $out/run.sh
+
+              echo "Build complete. Run with: $out/bin/run"
+            '';
+          };
+
+        # Legacy function for backward compatibility - uses scalac directly
         buildScalaProject = { name, src, lockfile, mainClass ? "Main", scalaVersion ? "3.3.4" }:
           let
-            mavenRepo = buildMavenRepoFromLockfile lockfile;
+            coursierRepo = buildCoursierRepo lockfile;
             lockfileData = readLockfile lockfile;
 
-            # Build classpath from artifacts
+            # Build classpath from coursier artifacts
+            coursierArtifacts = filterByTarget (lockfileData.artifacts or []) "coursier";
             classpath = builtins.concatStringsSep ":" (
-              map (artifact:
-                let
-                  orgPath = builtins.replaceStrings ["."] ["/"] artifact.org;
-                  classifier = if artifact.classifier == null then "" else "-${artifact.classifier}";
-                  filename = "${artifact.name}-${artifact.version}${classifier}.${artifact.artifactType}";
-                in "${mavenRepo}/${orgPath}/${artifact.name}/${artifact.version}/${filename}"
-              ) lockfileData.artifacts
+              map (artifact: "${coursierRepo}/${artifact.pathInTarget}") coursierArtifacts
             );
           in pkgs.stdenv.mkDerivation {
             inherit name src;
@@ -122,22 +245,53 @@
             echo ""
             echo "To build the plugin: cd sbt-nix-lock && sbt publishLocal"
             echo "To test: cd test-project && sbt nixLock"
-            echo "To build with Nix: nix build .#test-project"
+            echo "To build with Nix (sbt): nix build .#test-project-sbt"
+            echo "To build with Nix (scalac): nix build .#test-project"
           '';
         };
 
         # Export helper functions for use in other flakes
         lib = {
-          inherit readLockfile fetchArtifact buildMavenRepoFromLockfile buildScalaProject;
+          inherit
+            readLockfile
+            fetchArtifact
+            filterByTarget
+            buildCoursierRepo
+            buildIvyCache
+            buildSbtBoot
+            buildScalaProject
+            buildScalaProjectWithSbt;
         };
 
         packages = {
-          # Build the Maven repository from lockfile
-          maven-repo = buildMavenRepoFromLockfile ./test-project/nix-lock.json;
+          # Build the coursier/Maven repository from lockfile
+          coursier-repo = buildCoursierRepo ./test-project/nix-lock.json;
 
-          # Build the test project using pre-fetched dependencies
+          # Build the ivy cache from lockfile
+          ivy-cache = buildIvyCache ./test-project/nix-lock.json;
+
+          # Build the sbt boot directory from lockfile
+          sbt-boot = buildSbtBoot ./test-project/nix-lock.json;
+
+          # Legacy: Build the test project using scalac (for backward compatibility)
           test-project = buildScalaProject {
             name = "test-project";
+            src = ./test-project;
+            lockfile = ./test-project/nix-lock.json;
+            mainClass = "Main";
+          };
+
+          # Build the test project using sbt with full isolation
+          test-project-sbt = buildScalaProjectWithSbt {
+            name = "test-project-sbt";
+            src = ./test-project;
+            lockfile = ./test-project/nix-lock.json;
+            mainClass = "Main";
+          };
+
+          # Alias for the sbt build
+          default = buildScalaProjectWithSbt {
+            name = "test-project-sbt";
             src = ./test-project;
             lockfile = ./test-project/nix-lock.json;
             mainClass = "Main";

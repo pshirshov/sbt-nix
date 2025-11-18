@@ -13,44 +13,68 @@ echo "============================================"
 echo ""
 
 # Step 1: Build and publish the sbt plugin locally
-echo "[1/5] Building and publishing sbt-nix-lock plugin..."
+echo "[1/6] Building and publishing sbt-nix-lock plugin..."
 echo "----------------------------------------------"
 cd "$SCRIPT_DIR/sbt-nix-lock"
 sbt publishLocal
 echo ""
 
 # Step 2: Generate the lockfile for the test project
-echo "[2/5] Generating lockfile for test-project..."
+echo "[2/6] Generating lockfile for test-project..."
 echo "----------------------------------------------"
 cd "$SCRIPT_DIR/test-project"
 sbt nixLock
 echo ""
 
 # Show lockfile summary
-ARTIFACT_COUNT=$(grep -c '"org":' nix-lock.json || echo "0")
-echo "Generated nix-lock.json with $ARTIFACT_COUNT artifacts"
+ARTIFACT_COUNT=$(grep -c '"target":' nix-lock.json || echo "0")
+COURSIER_COUNT=$(grep -c '"target": "coursier"' nix-lock.json || echo "0")
+IVY_COUNT=$(grep -c '"target": "ivy"' nix-lock.json || echo "0")
+BOOT_COUNT=$(grep -c '"target": "sbt-boot"' nix-lock.json || echo "0")
+SBT_VERSION=$(grep '"sbtVersion":' nix-lock.json | sed 's/.*: "\([^"]*\)".*/\1/' || echo "unknown")
+echo "Generated nix-lock.json (version 2) with:"
+echo "  - Total artifacts: $ARTIFACT_COUNT"
+echo "  - Coursier: $COURSIER_COUNT"
+echo "  - Ivy cache: $IVY_COUNT"
+echo "  - Sbt boot: $BOOT_COUNT"
+echo "  - Sbt version: $SBT_VERSION"
 echo ""
 
-# Step 3: Build Maven repository from lockfile
-echo "[3/5] Building Maven repository from lockfile..."
+# Step 3: Build dependency directories from lockfile
+echo "[3/6] Building dependency directories from lockfile..."
 echo "----------------------------------------------"
 cd "$SCRIPT_DIR"
-nix build .#maven-repo --print-build-logs
-echo ""
-echo "Maven repository built at: $(readlink -f result)"
+echo "Building coursier repository..."
+nix build .#coursier-repo --print-build-logs
+echo "Coursier repo built at: $(readlink -f result)"
+
+echo "Building ivy cache..."
+nix build .#ivy-cache --print-build-logs
+echo "Ivy cache built at: $(readlink -f result)"
+
+echo "Building sbt boot..."
+nix build .#sbt-boot --print-build-logs
+echo "Sbt boot built at: $(readlink -f result)"
 echo ""
 
-# Step 4: Build the test project with Nix
-echo "[4/5] Building test-project with Nix..."
+# Step 4: Build the test project with Nix using sbt
+echo "[4/6] Building test-project with Nix (using sbt)..."
 echo "----------------------------------------------"
-nix build .#test-project --print-build-logs
+nix build .#test-project-sbt --print-build-logs
 echo ""
 echo "Project built at: $(readlink -f result)"
 echo ""
 
 # Step 5: Run the compiled application
-echo "[5/5] Running the compiled application..."
+echo "[5/6] Running the compiled application..."
 echo "----------------------------------------------"
+./result/bin/run
+echo ""
+
+# Step 6: (Optional) Also demonstrate legacy scalac build
+echo "[6/6] Building with legacy scalac method (for comparison)..."
+echo "----------------------------------------------"
+nix build .#test-project --print-build-logs
 ./result/bin/run
 echo ""
 
@@ -60,11 +84,18 @@ echo "============================================"
 echo ""
 echo "Summary:"
 echo "  - sbt plugin: sbt-nix-lock (published locally)"
-echo "  - Lockfile: test-project/nix-lock.json"
-echo "  - Maven repo: $(readlink -f result)"
+echo "  - Lockfile: test-project/nix-lock.json (v2 format)"
+echo "  - Sbt version: $SBT_VERSION"
 echo "  - Executable: ./result/bin/run"
+echo ""
+echo "Available packages:"
+echo "  - .#coursier-repo   - Maven artifacts for project dependencies"
+echo "  - .#ivy-cache       - Ivy cache for sbt plugins"
+echo "  - .#sbt-boot        - Sbt bootstrap jars"
+echo "  - .#test-project-sbt - Project built with sbt (isolated)"
+echo "  - .#test-project    - Project built with scalac (legacy)"
 echo ""
 echo "To rebuild after dependency changes:"
 echo "  1. cd test-project && sbt nixLock"
-echo "  2. nix build .#test-project"
+echo "  2. nix build .#test-project-sbt"
 echo ""

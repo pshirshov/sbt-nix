@@ -1,0 +1,402 @@
+{
+  "version": 1,
+  "generated": "2025-11-18T19:38:47.064519631Z",
+  "artifacts": [
+    {
+      "org": "co.fs2",
+      "name": "fs2-core_3",
+      "version": "3.11.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "2bca13377269f33a575bf69d7e84af5b912431566062ad8459bbedc9ed539d3a",
+      "url": "https://repo1.maven.org/maven2/co/fs2/fs2-core_3/3.11.0/fs2-core_3-3.11.0.jar"
+    },
+    {
+      "org": "co.fs2",
+      "name": "fs2-io_3",
+      "version": "3.11.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "888eb4d3d06f371cf14b1c1d74e880f769f374ae3e338299579ed62d840879f9",
+      "url": "https://repo1.maven.org/maven2/co/fs2/fs2-io_3/3.11.0/fs2-io_3-3.11.0.jar"
+    },
+    {
+      "org": "com.comcast",
+      "name": "ip4s-core_3",
+      "version": "3.6.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "09dcf6cb50ec95aa818feec6ed88512631c1edc40e8cba40fe1f76e12b97620c",
+      "url": "https://repo1.maven.org/maven2/com/comcast/ip4s-core_3/3.6.0/ip4s-core_3-3.6.0.jar"
+    },
+    {
+      "org": "io.circe",
+      "name": "circe-core_3",
+      "version": "0.14.10",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "587332f06f6120113013079445157f6cd129ab6dd22cf56e078b5d3e7e3b789a",
+      "url": "https://repo1.maven.org/maven2/io/circe/circe-core_3/0.14.10/circe-core_3-0.14.10.jar"
+    },
+    {
+      "org": "io.circe",
+      "name": "circe-generic_3",
+      "version": "0.14.10",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "fd70f9b1ccfb7f0ccc2780fc4e002b28d70a849af238d505801edfb51141df63",
+      "url": "https://repo1.maven.org/maven2/io/circe/circe-generic_3/0.14.10/circe-generic_3-0.14.10.jar"
+    },
+    {
+      "org": "io.circe",
+      "name": "circe-jawn_3",
+      "version": "0.14.10",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "e7d6dc2323e5961154f8e3f60669c5dd33ffdb3d95cc3f2fb2ed44d8adcf9877",
+      "url": "https://repo1.maven.org/maven2/io/circe/circe-jawn_3/0.14.10/circe-jawn_3-0.14.10.jar"
+    },
+    {
+      "org": "io.circe",
+      "name": "circe-numbers_3",
+      "version": "0.14.10",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "eab3fa2de4f239e7095fbc1141ee484db6446e7a2f3d7598d20080296f4ba125",
+      "url": "https://repo1.maven.org/maven2/io/circe/circe-numbers_3/0.14.10/circe-numbers_3-0.14.10.jar"
+    },
+    {
+      "org": "io.circe",
+      "name": "circe-parser_3",
+      "version": "0.14.10",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "99bdbe80911883779348b8eba80f2c2a136f4ea40e41ca5a0164706a27471a96",
+      "url": "https://repo1.maven.org/maven2/io/circe/circe-parser_3/0.14.10/circe-parser_3-0.14.10.jar"
+    },
+    {
+      "org": "org.http4s",
+      "name": "http4s-core_3",
+      "version": "0.23.30",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "9ace2ced7ea65c2ac0d862aa9629c78cc821e816ec458fdfcc7a14f3883b5566",
+      "url": "https://repo1.maven.org/maven2/org/http4s/http4s-core_3/0.23.30/http4s-core_3-0.23.30.jar"
+    },
+    {
+      "org": "org.http4s",
+      "name": "http4s-crypto_3",
+      "version": "0.2.4",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "e7e755e7930915a0845066eab830c29e6c625f0d27d7202433191d3de8c174ce",
+      "url": "https://repo1.maven.org/maven2/org/http4s/http4s-crypto_3/0.2.4/http4s-crypto_3-0.2.4.jar"
+    },
+    {
+      "org": "org.log4s",
+      "name": "log4s_3",
+      "version": "1.10.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "52b0c46f8dace5258cdc2e6e48797408a6f45d751c75d27db58df8409000d580",
+      "url": "https://repo1.maven.org/maven2/org/log4s/log4s_3/1.10.0/log4s_3-1.10.0.jar"
+    },
+    {
+      "org": "org.scala-lang",
+      "name": "scala-library",
+      "version": "2.13.14",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "43e0ca1583df1966eaf02f0fbddcfb3784b995dd06bfc907209347758ce4b7e3",
+      "url": "https://repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.14/scala-library-2.13.14.jar"
+    },
+    {
+      "org": "org.scala-lang",
+      "name": "scala3-library_3",
+      "version": "3.3.4",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "d95184acfcd814da2e051378e4962c653f4b468f4086452ab427af030482bd3c",
+      "url": "https://repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.3.4/scala3-library_3-3.3.4.jar"
+    },
+    {
+      "org": "org.scala-lang.modules",
+      "name": "scala-xml_3",
+      "version": "2.1.0",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "48f22343575f4b1d6550eecc42d4b7f0a0d30223c72f015d8d893feab4cbeecd",
+      "url": "https://repo1.maven.org/maven2/org/scala-lang/modules/scala-xml_3/2.1.0/scala-xml_3-2.1.0.jar"
+    },
+    {
+      "org": "org.scalactic",
+      "name": "scalactic_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "26ef71a6d0993301d28d9693bada18ff81b373336b70368fcff01ed4eb4b958e",
+      "url": "https://repo1.maven.org/maven2/org/scalactic/scalactic_3/3.2.19/scalactic_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-compatible",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "5dc6b8fa5396fe9e1a7c2b72df174a8eb3e92770cdc3e70636d3eba673cd0da3",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-compatible/3.2.19/scalatest-compatible-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-core_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "f6e3d38c2034a9cab7313f644d8a933bf1b5241ff35002cc76916a427a826223",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-core_3/3.2.19/scalatest-core_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-diagrams_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "835acf8ec2cb0d39beb1052ee2139029fdac28d172fc867db89ff49d640b255e",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-diagrams_3/3.2.19/scalatest-diagrams_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-featurespec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "3d49deeede2cd01578e037065862d7734afd3a6330c35dc3c4906f53f57302db",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-featurespec_3/3.2.19/scalatest-featurespec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-flatspec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "85a6fb2285f20445615c6780a498c3bca99e4c2aad32fab6f74202bdc61e56a9",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-flatspec_3/3.2.19/scalatest-flatspec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-freespec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "ebc8573874766368316366495dcdfe0cca6d8082dc9cc08b5a2fd0834cdaecc0",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-freespec_3/3.2.19/scalatest-freespec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-funspec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "872b6889fac777aa813d21fb5f1e89710407785a61eb18a570142b6be10389a7",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-funspec_3/3.2.19/scalatest-funspec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-funsuite_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "42129cc156bd8978d9a438abd57001fc42ababf18f6178cbee91d0a9489334e0",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-funsuite_3/3.2.19/scalatest-funsuite_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-matchers-core_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "723fecdf0ea4542947ef5174068c4e05cd2145a3dcb6ffc797079368c94a187e",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-matchers-core_3/3.2.19/scalatest-matchers-core_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-mustmatchers_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "837f76b73ff299fb6748ba0aff4eb7c9d9c00252741ad2bc15af3998d2e0558c",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-mustmatchers_3/3.2.19/scalatest-mustmatchers_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-propspec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "6b033e73f3a53717a32a0d4d35ae2021a0afe8a028c42da62fb937932934bce3",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-propspec_3/3.2.19/scalatest-propspec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-refspec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "827b78a65c25a1dc4af747a7711e24c785fae92c39600fd357a7d486fcce2e7a",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-refspec_3/3.2.19/scalatest-refspec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-shouldmatchers_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "76ddce37f710ea96bdb3eebcb4bb0a0125fc70fb2ebaa7cc74c9bd28284b6a23",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-shouldmatchers_3/3.2.19/scalatest-shouldmatchers_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest-wordspec_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "c6acce0958b086cb857c4da6107f903b6166a46dfa251f54d3a0869212e229c7",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest-wordspec_3/3.2.19/scalatest-wordspec_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scalatest",
+      "name": "scalatest_3",
+      "version": "3.2.19",
+      "classifier": null,
+      "artifactType": "bundle",
+      "sha256": "cd886ba42615fe0d730dd57197e6ee53eeb062cfd0b4d8c5d9757c977c0fdcf8",
+      "url": "https://repo1.maven.org/maven2/org/scalatest/scalatest_3/3.2.19/scalatest_3-3.2.19.jar"
+    },
+    {
+      "org": "org.scodec",
+      "name": "scodec-bits_3",
+      "version": "1.1.38",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "991eef38a019893ed65d77d8d8ef16b85ffad799ed27d5f0ccb547337fc96c6d",
+      "url": "https://repo1.maven.org/maven2/org/scodec/scodec-bits_3/1.1.38/scodec-bits_3-1.1.38.jar"
+    },
+    {
+      "org": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "1.7.36",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+      "url": "https://repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "case-insensitive_3",
+      "version": "1.4.2",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "f9ce1cefe06ee46817d869b95076ffe3d1be92f57ed992455049a4acfe4e1adb",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/case-insensitive_3/1.4.2/case-insensitive_3-1.4.2.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-core_3",
+      "version": "2.12.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "db8754981281215078991aa8228562e806d845ebe8441f6c538ef9e85b4560a4",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-core_3/2.12.0/cats-core_3-2.12.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-effect-kernel_3",
+      "version": "3.5.7",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "35aa6f5eb539c3fa293c5e80d0650112dac3586ea95d927f248edb84898b3dd2",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-effect-kernel_3/3.5.7/cats-effect-kernel_3-3.5.7.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-effect-std_3",
+      "version": "3.5.7",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "c6487f9895113049b1a6ecc035e74a05b710e0258c00d14f2d9894ab8a5d6a6e",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-effect-std_3/3.5.7/cats-effect-std_3-3.5.7.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-effect_3",
+      "version": "3.5.7",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "9d4edc074ad768e8c899d5d5a322765eed3180eb06cbc24a0ac8d6743f194e70",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-effect_3/3.5.7/cats-effect_3-3.5.7.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-kernel_3",
+      "version": "2.12.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "5aa57d0c906b4c6e4575e5548f4ea7523a2c4140424b7df92239162a0ca17f77",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-kernel_3/2.12.0/cats-kernel_3-2.12.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "cats-parse_3",
+      "version": "1.0.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "b5ff31340c9e7342d897a6e3ecc08f745a79d637c68eded8fe18c932cb387b2d",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/cats-parse_3/1.0.0/cats-parse_3-1.0.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "jawn-parser_3",
+      "version": "1.6.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "7eda53af568b548938472ca55d235c310f9fcf5262c1e4847185ce6655aa6cd1",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/jawn-parser_3/1.6.0/jawn-parser_3-1.6.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "literally_3",
+      "version": "1.1.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "2cb14cd4bd97b1f7303c7dc5b3b8ff6faa3fbc84ce2f0916288d219b8d9c140d",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/literally_3/1.1.0/literally_3-1.1.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "log4cats-core_3",
+      "version": "2.7.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "b072934ccc16e797a4cfa0edbba029a4fcf24f77e55026276b511ec0f6160c43",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/log4cats-core_3/2.7.0/log4cats-core_3-2.7.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "log4cats-slf4j_3",
+      "version": "2.7.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "0f2666c2e7adc151cb0d244fbbc7150976417395a7fecd02b3adfc705ad44993",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/log4cats-slf4j_3/2.7.0/log4cats-slf4j_3-2.7.0.jar"
+    },
+    {
+      "org": "org.typelevel",
+      "name": "vault_3",
+      "version": "3.6.0",
+      "classifier": null,
+      "artifactType": "jar",
+      "sha256": "a840f24f59648b401d5614361ffb20ba28be0906369eded68d73c62e645de491",
+      "url": "https://repo1.maven.org/maven2/org/typelevel/vault_3/3.6.0/vault_3-3.6.0.jar"
+    }
+  ]
+}

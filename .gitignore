@@ -1,0 +1,25 @@
+# Nix
+result
+result-*
+.direnv/
+
+# SBT
+target/
+project/target/
+project/project/
+.bsp/
+.metals/
+.bloop/
+.scala-build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Coursier cache
+.coursier/

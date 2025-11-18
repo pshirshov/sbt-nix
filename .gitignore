@@ -23,3 +23,6 @@ Thumbs.db
 
 # Coursier cache
 .coursier/
+
+# Isolated sbt directories (used by demo.sh)
+.sbt-isolated/

@@ -240,43 +240,48 @@ object NixLockPlugin extends AutoPlugin {
   }
 
   private def constructBootUrl(relativePath: String): String = {
-    // Boot path format varies, try to parse common patterns
-    // Example: scala-2.12.20/lib/scala-library.jar
-    // Example: scala-2.12.20/org.scala-sbt/sbt/1.10.0/jars/sbt.jar
+    // Boot path format:
+    // scala-2.12.20/org.scala-sbt/collections_2.12/1.10.5/jars/collections_2.12-1.10.5.jar
+    // scala-2.12.20/lib/scala-library.jar
+    // scala-2.12.20/org.scala-sbt/sbt/1.10.5/srcs/org.scala-sbt-compiler-bridge_2.12-... (skip these)
 
     val parts = relativePath.split("/")
+    val filename = parts.last
 
-    // Look for Maven-style paths in boot directory
-    // Pattern: scala-version/org/name/version/jars/filename.jar
-    if (parts.length >= 5) {
-      val orgIndex = parts.indexWhere(_.contains("."))
-      if (orgIndex >= 0 && orgIndex + 3 < parts.length) {
-        val org = parts(orgIndex)
-        val name = parts(orgIndex + 1)
-        val version = parts(orgIndex + 2)
-        val filename = parts.last
-
-        val orgPath = org.replace('.', '/')
-        return s"https://repo1.maven.org/maven2/$orgPath/$name/$version/$filename"
-      }
+    // Skip pre-compiled artifacts (compiler bridges, etc.) - they have unusual filenames
+    // These are generated locally by sbt and not standard Maven artifacts
+    if (filename.contains("__") || filename.startsWith("org.scala-sbt-")) {
+      return ""
     }
 
-    // For scala standard library in boot
-    if (relativePath.contains("scala-library") || relativePath.contains("scala-compiler") || relativePath.contains("scala-reflect")) {
+    // Handle scala standard library in boot (scala-X.Y.Z/lib/scala-library.jar)
+    if (parts.length >= 3 && parts(1) == "lib") {
       val scalaVersionPattern = "scala-(\\d+\\.\\d+\\.\\d+)".r
-      scalaVersionPattern.findFirstMatchIn(relativePath).map { m =>
+      scalaVersionPattern.findFirstMatchIn(parts(0)).map { m =>
         val scalaVersion = m.group(1)
-        val filename = parts.last
         val artifactName = filename.replace(".jar", "")
-
-        // Handle both 2.x and 3.x scala
-        if (scalaVersion.startsWith("3.")) {
-          s"https://repo1.maven.org/maven2/org/scala-lang/$artifactName/$scalaVersion/$filename"
-        } else {
-          s"https://repo1.maven.org/maven2/org/scala-lang/$artifactName/$scalaVersion/$filename"
-        }
+        // Maven filename includes version: scala-compiler-2.12.20.jar
+        val mavenFilename = s"$artifactName-$scalaVersion.jar"
+        s"https://repo1.maven.org/maven2/org/scala-lang/$artifactName/$scalaVersion/$mavenFilename"
       }.getOrElse("")
-    } else {
+    }
+    // Handle Maven-style paths in boot directory
+    // Pattern: scala-version/org.name/artifact/version/type/filename.jar
+    else if (parts.length >= 6 && parts(0).startsWith("scala-")) {
+      // Skip the scala version prefix (parts(0))
+      // parts(1) = org (e.g., "org.scala-sbt")
+      // parts(2) = name (e.g., "collections_2.12")
+      // parts(3) = version (e.g., "1.10.5")
+      // parts(4) = type (e.g., "jars")
+      // parts(5) = filename (e.g., "collections_2.12-1.10.5.jar")
+      val org = parts(1)
+      val name = parts(2)
+      val version = parts(3)
+
+      val orgPath = org.replace('.', '/')
+      s"https://repo1.maven.org/maven2/$orgPath/$name/$version/$filename"
+    }
+    else {
       ""
     }
   }

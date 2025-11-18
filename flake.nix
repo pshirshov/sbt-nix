@@ -109,9 +109,15 @@
               export HOME=$TMPDIR
               export COURSIER_CACHE=$TMPDIR/coursier-cache
 
-              # Set up isolated sbt environment
-              export SBT_BOOT=${sbtBoot}
-              export SBT_IVY=${ivyCache}
+              # Copy sbt-boot to writable location (Nix store is read-only, sbt needs to create lock files)
+              export SBT_BOOT_WRITABLE=$TMPDIR/sbt-boot
+              cp -r ${sbtBoot} $SBT_BOOT_WRITABLE
+              chmod -R u+w $SBT_BOOT_WRITABLE
+
+              # Copy ivy cache to writable location
+              export SBT_IVY_WRITABLE=$TMPDIR/ivy
+              cp -r ${ivyCache} $SBT_IVY_WRITABLE
+              chmod -R u+w $SBT_IVY_WRITABLE
 
               # Create local coursier cache from our pre-fetched artifacts
               mkdir -p $COURSIER_CACHE/v1/https/repo1.maven.org/maven2
@@ -124,15 +130,15 @@
 
               # Run sbt with isolation options
               sbt \
-                --sbt-boot "$SBT_BOOT" \
-                --ivy "$SBT_IVY" \
+                --sbt-boot "$SBT_BOOT_WRITABLE" \
+                --ivy "$SBT_IVY_WRITABLE" \
                 --no-share \
                 --sbt-dir "$TMPDIR/sbt-global" \
                 -Dsbt.coursier.home="$COURSIER_CACHE" \
                 -Dcoursier.cache="$COURSIER_CACHE" \
                 -Dsbt.global.base="$TMPDIR/sbt-global" \
-                -Dsbt.boot.directory="$SBT_BOOT" \
-                -Dsbt.ivy.home="$SBT_IVY" \
+                -Dsbt.boot.directory="$SBT_BOOT_WRITABLE" \
+                -Dsbt.ivy.home="$SBT_IVY_WRITABLE" \
                 -Dsbt.override.build.repos=true \
                 -Dsbt.repository.config="$TMPDIR/repositories" \
                 --offline \

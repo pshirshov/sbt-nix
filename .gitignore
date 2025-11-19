@@ -1,0 +1,12 @@
+out/
+.mill-version
+.bsp/
+.idea/
+*.class
+*.log
+result
+result-*
+.direnv/
+.metals/
+.vscode/
+target/

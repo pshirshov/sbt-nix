@@ -1,0 +1,13 @@
+package build
+
+import mill._
+import mill.scalalib._
+
+object example extends ScalaModule {
+  def scalaVersion = "3.3.3"
+
+  def mvnDeps = Seq(
+    mvn"com.lihaoyi::os-lib:0.10.7",
+    mvn"com.lihaoyi::upickle:3.3.1"
+  )
+}

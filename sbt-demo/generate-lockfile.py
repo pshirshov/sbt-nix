@@ -6,6 +6,7 @@ Phase 1: Run sbt with network access to populate caches
 Phase 2: Generate lockfile from populated caches with SHA256 hashes
 """
 
+import argparse
 import json
 import os
 import shutil
@@ -13,6 +14,49 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+class SbtRun:
+    """Configuration for a single sbt run."""
+
+    def __init__(self, args: list[str]) -> None:
+        if not args:
+            raise ValueError("SbtRun requires at least one argument")
+        self.args = args
+
+
+class Config:
+    """Configuration for lockfile generation."""
+
+    def __init__(self, sbt_runs: list[SbtRun]) -> None:
+        if not sbt_runs:
+            raise ValueError("Config requires at least one sbt_runs entry")
+        self.sbt_runs = sbt_runs
+
+    @staticmethod
+    def load(config_path: Path) -> "Config":
+        """Load configuration from JSON file."""
+        with open(config_path) as f:
+            data = json.load(f)
+
+        if "sbt_runs" not in data:
+            raise ValueError("Config must contain 'sbt_runs' array")
+
+        if not isinstance(data["sbt_runs"], list):
+            raise ValueError("'sbt_runs' must be an array")
+
+        sbt_runs = []
+        for i, run_data in enumerate(data["sbt_runs"]):
+            if not isinstance(run_data, dict):
+                raise ValueError(f"sbt_runs[{i}] must be an object")
+            if "args" not in run_data:
+                raise ValueError(f"sbt_runs[{i}] must contain 'args' array")
+            if not isinstance(run_data["args"], list):
+                raise ValueError(f"sbt_runs[{i}].args must be an array")
+
+            sbt_runs.append(SbtRun(run_data["args"]))
+
+        return Config(sbt_runs)
 
 
 def log(message: str) -> None:
@@ -91,7 +135,7 @@ def path_to_url(path: Path, cache_dir: Path) -> str:
         raise ValueError(f"Unexpected path structure (no 'https'): {path}")
 
 
-def generate_lockfile(project_dir: Path) -> dict:
+def generate_lockfile(project_dir: Path, config: Config) -> dict:
     """Generate lockfile for the sbt project."""
 
     with tempfile.TemporaryDirectory() as temp_dir:
@@ -126,36 +170,23 @@ def generate_lockfile(project_dir: Path) -> dict:
         if project_target.exists():
             shutil.rmtree(project_target)
 
-        # Run sbt compile
-        log("Running sbt compile...")
-        result = subprocess.run(
-            ["sbt", "--batch", "compile"],
-            env=env,
-            cwd=project_dir,
-            capture_output=True,
-            text=True,
-        )
-        # Log launcher messages
-        for line in result.stderr.split('\n'):
-            if '[launcher]' in line:
-                log(f"[info] {line.strip()}")
-        if result.returncode != 0:
-            log(f"sbt compile failed:\n{result.stdout}\n{result.stderr}")
-
-        # Run sbt assembly
-        log("Running sbt assembly...")
-        result = subprocess.run(
-            ["sbt", "--batch", "assembly"],
-            env=env,
-            cwd=project_dir,
-            capture_output=True,
-            text=True,
-        )
-        for line in result.stderr.split('\n'):
-            if '[launcher]' in line:
-                log(f"[info] {line.strip()}")
-        if result.returncode != 0:
-            log(f"sbt assembly failed:\n{result.stdout}\n{result.stderr}")
+        # Run sbt commands from config
+        for i, sbt_run in enumerate(config.sbt_runs, 1):
+            cmd = ["sbt", "--batch"] + sbt_run.args
+            log(f"Running sbt ({i}/{len(config.sbt_runs)}): {' '.join(cmd)}")
+            result = subprocess.run(
+                cmd,
+                env=env,
+                cwd=project_dir,
+                capture_output=True,
+                text=True,
+            )
+            # Log launcher messages
+            for line in result.stderr.split('\n'):
+                if '[launcher]' in line:
+                    log(f"[info] {line.strip()}")
+            if result.returncode != 0:
+                log(f"sbt failed:\n{result.stdout}\n{result.stderr}")
 
         log("=== Phase 2: Generating lockfile ===")
 
@@ -183,6 +214,9 @@ def generate_lockfile(project_dir: Path) -> dict:
             if i % 100 == 0:
                 log(f"  Processed {i} artifacts...")
 
+        # Sort entries by URL for deterministic output
+        entries.sort(key=lambda e: e["url"])
+
         log(f"=== Done! Processed {len(entries)} artifacts ===")
 
         return {
@@ -192,8 +226,19 @@ def generate_lockfile(project_dir: Path) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Generate lockfile for sbt projects"
+    )
+    parser.add_argument(
+        "config",
+        type=Path,
+        help="Path to JSON config file with sbt_runs definition"
+    )
+    args = parser.parse_args()
+
+    config = Config.load(args.config)
     project_dir = Path.cwd()
-    lockfile = generate_lockfile(project_dir)
+    lockfile = generate_lockfile(project_dir, config)
 
     # Output JSON to stdout
     json.dump(lockfile, sys.stdout, indent=2)

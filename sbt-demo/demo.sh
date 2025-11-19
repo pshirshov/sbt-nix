@@ -42,9 +42,9 @@ echo ""
 # stdout (JSON) → deps.lock.json
 # stderr (progress) → /tmp/sbt-lockfile-gen.log
 if command -v sbt &> /dev/null && command -v python3 &> /dev/null; then
-  ./generate-lockfile.py 2>/tmp/sbt-lockfile-gen.log > deps.lock.json
+  ./generate-lockfile.py lockfile-config.json 2>/tmp/sbt-lockfile-gen.log > deps.lock.json
 else
-  direnv exec . ./generate-lockfile.py 2>/tmp/sbt-lockfile-gen.log > deps.lock.json
+  direnv exec . ./generate-lockfile.py lockfile-config.json 2>/tmp/sbt-lockfile-gen.log > deps.lock.json
 fi
 
 # Show filtered progress

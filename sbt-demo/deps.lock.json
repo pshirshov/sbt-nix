@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "coursier": [
+  "artifacts": [
     {
       "url": "https://repo1.maven.org/maven2/com/eed3si9n/gigahorse-apache-http_2.12/0.9.3/gigahorse-apache-http_2.12-0.9.3.jar",
       "sha256": "0dz19ijzwyghcxjqhilyy8z36c23gk74md94c67kildfkns3jxc2"
@@ -1397,6 +1397,5 @@
       "url": "https://repo1.maven.org/maven2/ua/co/k/strftime4j/1.0.5/strftime4j-1.0.5.pom",
       "sha256": "007mxlbaicvpqklgsv90p1mi5g09ixqx3srrswzpry544dld0l6z"
     }
-  ],
-  "ivy": []
+  ]
 }

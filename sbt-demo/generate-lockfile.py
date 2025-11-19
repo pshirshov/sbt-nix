@@ -57,24 +57,23 @@ def find_coursier_artifacts(cache_dir: Path) -> list[Path]:
             continue
 
         for path in https_dir.rglob("*"):
-            if path.is_file() and path.suffix in (".jar", ".pom", ".xml"):
+            if path.is_file() and path.suffix in (".jar", ".pom"):
                 artifacts.append(path)
 
     return sorted(artifacts)
 
 
-def find_ivy_artifacts(ivy_cache: Path) -> list[Path]:
-    """Find all artifacts in Ivy cache."""
-    artifacts = []
-
+def assert_no_ivy_artifacts(ivy_cache: Path) -> None:
+    """Assert that no Ivy artifacts exist (sbt 1.3+ uses Coursier only)."""
     if not ivy_cache.exists():
-        return artifacts
+        return
 
-    for path in ivy_cache.rglob("*"):
-        if path.is_file() and path.suffix in (".jar", ".pom", ".xml"):
-            artifacts.append(path)
-
-    return sorted(artifacts)
+    artifacts = list(ivy_cache.rglob("*.jar")) + list(ivy_cache.rglob("*.pom"))
+    if artifacts:
+        raise AssertionError(
+            f"Found {len(artifacts)} Ivy artifacts, but modern sbt should use Coursier only. "
+            f"First artifact: {artifacts[0]}"
+        )
 
 
 def path_to_url(path: Path, cache_dir: Path) -> str:
@@ -160,46 +159,35 @@ def generate_lockfile(project_dir: Path) -> dict:
 
         log("=== Phase 2: Generating lockfile ===")
 
-        # Find artifacts
-        coursier_artifacts = find_coursier_artifacts(coursier_cache)
+        # Assert no Ivy artifacts (modern sbt uses Coursier only)
         ivy_cache = temp_home / ".ivy2" / "cache"
-        ivy_artifacts = find_ivy_artifacts(ivy_cache)
+        assert_no_ivy_artifacts(ivy_cache)
 
+        # Find Coursier artifacts
+        coursier_artifacts = find_coursier_artifacts(coursier_cache)
         log(f"Found {len(coursier_artifacts)} Coursier artifacts")
-        log(f"Found {len(ivy_artifacts)} Ivy artifacts")
+
+        if not coursier_artifacts:
+            raise AssertionError("No Coursier artifacts found - sbt may have failed to download dependencies")
 
         # Process Coursier artifacts
-        coursier_entries = []
+        entries = []
         for i, path in enumerate(coursier_artifacts, 1):
             url = path_to_url(path, coursier_cache)
             sha256 = compute_sha256(path)
-            coursier_entries.append({
+            entries.append({
                 "url": url,
                 "sha256": sha256,
             })
 
             if i % 100 == 0:
-                log(f"  Processed {i} Coursier artifacts...")
+                log(f"  Processed {i} artifacts...")
 
-        # Process Ivy artifacts
-        ivy_entries = []
-        for i, path in enumerate(ivy_artifacts, 1):
-            rel_path = str(path.relative_to(ivy_cache))
-            sha256 = compute_sha256(path)
-            ivy_entries.append({
-                "path": rel_path,
-                "sha256": sha256,
-            })
-
-            if i % 100 == 0:
-                log(f"  Processed {i} Ivy artifacts...")
-
-        log(f"=== Done! Processed {len(coursier_entries)} Coursier + {len(ivy_entries)} Ivy artifacts ===")
+        log(f"=== Done! Processed {len(entries)} artifacts ===")
 
         return {
             "version": 1,
-            "coursier": coursier_entries,
-            "ivy": ivy_entries,
+            "artifacts": entries,
         }
 
 

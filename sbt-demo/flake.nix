@@ -30,29 +30,7 @@
               mkdir -p "$out/${cacheDir}"
               cp ${fetched} "$out/${cachePath}"
             ''
-          ) depsLock.coursier)}
-        '';
-
-        # Reconstruct Ivy cache from lockfile (if any Ivy artifacts exist)
-        ivyCache = pkgs.runCommand "ivy-cache" {} ''
-          mkdir -p $out
-          ${if builtins.length depsLock.ivy > 0 then
-            builtins.concatStringsSep "\n" (map (dep:
-              let
-                # For Ivy artifacts, we need to fetch from Maven Central
-                # Convert ivy path to URL
-                parts = builtins.split "/" dep.path;
-                org = builtins.elemAt parts 0;
-                name = builtins.elemAt parts 1;
-              in ''
-                mkdir -p "$out/$(dirname "${dep.path}")"
-                # Placeholder - Ivy cache reconstruction is complex
-                # We'll primarily rely on Coursier
-              ''
-            ) depsLock.ivy)
-          else
-            "# No Ivy artifacts"
-          }
+          ) depsLock.artifacts)}
         '';
 
         sbtBuild = pkgs.stdenv.mkDerivation {
@@ -71,13 +49,10 @@
           buildPhase = ''
             export HOME=$(mktemp -d)
 
-            # Set up Coursier cache - sbt launcher looks directly in .cache/coursier/https/...
+            # Set up Coursier cache - sbt uses .cache/coursier/https/...
             mkdir -p $HOME/.cache
             cp -r ${coursierCache} $HOME/.cache/coursier
             chmod -R u+w $HOME/.cache/coursier
-
-            # Set up Ivy cache (if exists)
-            mkdir -p $HOME/.ivy2/cache
 
             # Configure sbt for offline mode
             export COURSIER_MODE=offline
